@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Crop Recommender</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --font-heading: 'Sora', sans-serif;
+    --font-body: 'Manrope', sans-serif;
+    --bg-deep: #0d3a30;
+    --bg-mid: #145a44;
+    --bg-soft: #2c8d64;
+    --paper: #f8fbf7;
+    --text-strong: #123426;
+    --text-soft: #4d6f60;
+    --card: #ffffff;
+    --line: #d5e4d8;
+    --accent: #1d9b59;
+    --accent-2: #0e7f64;
+    --danger: #b42318;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--text-strong);
+    background:
+        radial-gradient(circle at 8% 14%, rgba(171, 224, 136, 0.35) 0, transparent 34%),
+        radial-gradient(circle at 88% 90%, rgba(17, 126, 99, 0.45) 0, transparent 36%),
+        linear-gradient(120deg, var(--bg-deep), var(--bg-mid) 58%, var(--bg-soft));
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.page {
+    width: min(1120px, 100%);
+    border-radius: 26px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(8px);
+    display: grid;
+    grid-template-columns: minmax(280px, 0.95fr) minmax(420px, 1.2fr);
+}
+
+.hero {
+    padding: 36px 30px;
+    color: #f2fff6;
+    background:
+        linear-gradient(170deg, rgba(12, 65, 50, 0.94), rgba(24, 110, 79, 0.82)),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.04) 0 10px, transparent 10px 20px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+}
+
+.eyebrow {
+    display: inline-block;
+    width: fit-content;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
+    line-height: 1.2;
+    margin-top: 14px;
+}
+
+.hero p {
+    margin-top: 14px;
+    color: rgba(242, 255, 246, 0.92);
+    max-width: 34ch;
+    line-height: 1.6;
+}
+
+.stat-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.stat {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 13px 14px;
+}
+
+.stat strong {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+}
+
+.stat span {
+    display: block;
+    margin-top: 4px;
+    color: rgba(242, 255, 246, 0.84);
+    font-size: 0.9rem;
+}
+
+.panel {
+    background: var(--paper);
+    padding: 26px;
+}
+
+.panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.panel-top .title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #5b7a6b;
+    font-weight: 800;
+}
+
+.panel-top h2 {
+    margin-top: 6px;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+}
+
+.tab-switch {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tab-link {
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #cfe2d4;
+    background: #ffffff;
+    color: #44695a;
+    font-size: 0.84rem;
+    font-weight: 800;
+}
+
+.tab-link.active {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(120deg, #156448, #1b8f4d);
+}
+
+.user-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.user-meta span {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    font-weight: 700;
+}
+
+.user-meta a {
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(120deg, #156448, #1b8f4d);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-meta a:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 16px rgba(21, 100, 72, 0.3);
+}
+
+.flash-list {
+    list-style: none;
+    margin-top: 16px;
+}
+
+.flash-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.flash-success {
+    background: #e8f8ee;
+    color: #14532d;
+    border: 1px solid #b6e4c5;
+}
+
+.flash-error {
+    background: #fdecec;
+    color: var(--danger);
+    border: 1px solid #f6cccc;
+}
+
+form {
+    margin-top: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.field {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 11px;
+}
+
+.field.full-width {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    color: #4e7160;
+    font-size: 0.81rem;
+    letter-spacing: 0.01em;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    border: 1px solid #d4e5d8;
+    border-radius: 9px;
+    background: #fbfdfb;
+    color: #17382b;
+    font-size: 0.96rem;
+    padding: 10px 11px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input:focus {
+    border-color: #1d9b59;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(29, 155, 89, 0.14);
+}
+
+input[readonly] {
+    background: #eef5f0;
+    color: #355746;
+    font-weight: 700;
+    border-style: dashed;
+}
+
+.actions {
+    margin-top: 16px;
+}
+
+button {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(115deg, var(--accent), var(--accent-2));
+    color: #fff;
+    padding: 14px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.96rem;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 20px rgba(14, 127, 100, 0.3);
+    filter: saturate(1.05);
+}
+
+.result {
+    margin-top: 16px;
+    border-radius: 12px;
+    padding: 14px 15px;
+    background: linear-gradient(120deg, #e8f8ee, #def3ea);
+    border: 1px solid #b6e4c5;
+}
+
+.result p {
+    color: #205239;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.result strong {
+    margin-top: 5px;
+    display: block;
+    font-family: var(--font-heading);
+    color: #0f3f2f;
+    font-size: clamp(1.12rem, 2.1vw, 1.35rem);
+}
+
+@media (max-width: 980px) {
+    .page {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 28px 24px;
+    }
+}
+
+@media (max-width: 680px) {
+    body {
+        padding: 14px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .panel-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .user-meta {
+        align-items: flex-start;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+<main class="page">
+    <section class="hero">
+        <div>
+            <span class="eyebrow">Crop Recommendation</span>
+            <h1>Choose crops that match your soil and weather profile.</h1>
+            <p>Enter your latest field conditions to receive a quick AI recommendation designed for practical farm planning.</p>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat">
+                <strong>7 Agronomic Signals</strong>
+                <span>NPK, temperature, humidity, pH and rainfall.</span>
+            </div>
+            <div class="stat">
+                <strong>Fast Predictions</strong>
+                <span>Get a recommendation immediately after submit.</span>
+            </div>
+            <div class="stat">
+                <strong>Simple Workflow</strong>
+                <span>One form, one click, clear crop output.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        {% set current_tab = active_tab if active_tab is defined else 'crop' %}
+        <div class="panel-top">
+            <div>
+                <p class="title">AI Crop Recommender</p>
+                <h2>
+                    {% if current_tab == 'fertilizer' %}
+                    Fertilizer Recommendation
+                    {% else %}
+                    Crop Recommendation
+                    {% endif %}
+                </h2>
+                <div class="tab-switch">
+                    <a class="tab-link {% if current_tab == 'crop' %}active{% endif %}" href="{{ url_for('home', tab='crop') }}">Crop Recommendation</a>
+                    <a class="tab-link {% if current_tab == 'fertilizer' %}active{% endif %}" href="{{ url_for('home', tab='fertilizer') }}">Fertilizer Recommendation</a>
+                </div>
+            </div>
+            <div class="user-meta">
+                <span>Signed in as {{ session.get('username', 'user') }}</span>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-list">
+                {% for category, message in messages %}
+                    <li class="flash-item flash-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% if current_tab == 'crop' %}
+        <form method="post" action="{{ url_for('predict') }}">
+            <div class="grid">
+                <div class="field">
+                    <label for="nitrogen">Nitrogen (N)</label>
+                    <input id="nitrogen" name="nitrogen" type="number" step="any" required value="{{ form.get('nitrogen', '') if form else '' }}">
+                </div>
+                <div class="field">
+                    <label for="phosphorus">Phosphorus (P)</label>
+                    <input id="phosphorus" name="phosphorus" type="number" step="any" required value="{{ form.get('phosphorus', '') if form else '' }}">
+                </div>
+                <div class="field">
+                    <label for="potassium">Potassium (K)</label>
+                    <input id="potassium" name="potassium" type="number" step="any" required value="{{ form.get('potassium', '') if form else '' }}">
+                </div>
+                <div class="field">
+                    <label for="temperature">Temperature (C)</label>
+                    <input id="temperature" name="temperature" type="number" step="any" required value="{{ form.get('temperature', '') if form else '' }}">
+                </div>
+                <div class="field">
+                    <label for="humidity">Humidity (%)</label>
+                    <input id="humidity" name="humidity" type="number" step="any" required value="{{ form.get('humidity', '') if form else '' }}">
+                </div>
+                <div class="field">
+                    <label for="ph">Soil pH</label>
+                    <input id="ph" name="ph" type="number" step="any" required value="{{ form.get('ph', '') if form else '' }}">
+                </div>
+                <div class="field">
+                    <label for="rainfall">Rainfall (mm)</label>
+                    <input id="rainfall" name="rainfall" type="number" step="any" required value="{{ form.get('rainfall', '') if form else '' }}">
+                </div>
+                <div class="field full-width">
+                    <label for="soil_type">Predicted Soil Type (from NPK)</label>
+                    <input id="soil_type" type="text" readonly value="{{ soil_type if soil_type is defined else '' }}" placeholder="Estimated after prediction">
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Predict Best Crop</button>
+            </div>
+        </form>
+
+        {% if result is defined %}
+        <div class="result">
+            <p>Recommended Crop</p>
+            <strong>{{ result }}</strong>
+        </div>
+        {% endif %}
+        {% else %}
+        <form method="post" action="{{ url_for('fertilizer_recommend') }}">
+            <div class="grid">
+                <div class="field full-width">
+                    <label for="crop_name">Crop Name</label>
+                    <input id="crop_name" name="crop_name" type="text" required placeholder="e.g., rice, maize, cotton" value="{{ fertilizer_form.get('crop_name', '') if fertilizer_form else '' }}">
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Get Fertilizer Recommendation</button>
+            </div>
+        </form>
+
+        {% if fertilizer_result is defined %}
+        <div class="result">
+            <p>Fertilizer Recommendation For {{ fertilizer_crop }}</p>
+            <strong>{{ fertilizer_result }}</strong>
+        </div>
+        {% endif %}
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

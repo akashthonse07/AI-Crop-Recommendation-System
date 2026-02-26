@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin History Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --font-heading: 'Sora', sans-serif;
+    --font-body: 'Manrope', sans-serif;
+    --bg: #eef3ff;
+    --text-main: #1f2f4a;
+    --text-soft: #506387;
+    --card: #ffffff;
+    --line: #dae3f2;
+    --accent: #2d68ba;
+    --accent-dark: #1f4f93;
+    --error: #b42318;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--text-main);
+    background: linear-gradient(140deg, #e9f0ff, #f6f9ff);
+    padding: 22px;
+}
+
+.shell {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 18px 34px rgba(31, 79, 147, 0.12);
+    overflow: hidden;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    background: linear-gradient(120deg, #265ea8, #3678cc);
+    color: #fff;
+}
+
+.title p {
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.title h1 {
+    margin-top: 5px;
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+}
+
+.meta {
+    text-align: right;
+}
+
+.meta strong {
+    display: block;
+    font-size: 0.92rem;
+}
+
+.meta a {
+    display: inline-block;
+    margin-top: 8px;
+    text-decoration: none;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.44);
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.content {
+    padding: 20px;
+}
+
+.top-actions {
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.top-actions a {
+    text-decoration: none;
+    background: linear-gradient(120deg, #2f629e, #214f87);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.flash-list {
+    list-style: none;
+    margin-bottom: 14px;
+}
+
+.flash-item {
+    padding: 9px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.flash-success {
+    background: #e7f0fd;
+    color: #15447a;
+}
+
+.flash-error {
+    background: #fdecec;
+    color: var(--error);
+}
+
+.control-grid {
+    display: grid;
+    gap: 10px;
+    align-items: end;
+    padding: 14px;
+    background: #f8fafe;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.user-filter {
+    grid-template-columns: minmax(220px, 1fr) auto auto;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+}
+
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced9ea;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--text-main);
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(120deg, var(--accent), var(--accent-dark));
+    color: #fff;
+    padding: 11px 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.danger-user-button {
+    background: linear-gradient(120deg, #7d2a57, #5e1d40);
+}
+
+.table-wrap {
+    margin-top: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1020px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #edf2fa;
+    font-size: 0.9rem;
+}
+
+th {
+    background: #f4f8ff;
+    font-weight: 800;
+    color: #35527c;
+}
+
+.empty {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px dashed #cad8ef;
+    border-radius: 12px;
+    color: #516889;
+    background: #f9fbff;
+}
+
+.viewing-user {
+    margin-top: 12px;
+    color: #37537b;
+    font-weight: 700;
+}
+
+@media (max-width: 780px) {
+    .top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .meta {
+        text-align: left;
+    }
+
+    .user-filter {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+    <section class="top">
+        <div class="title">
+            <p>Admin Panel</p>
+            <h1>User Crop Recommendation History</h1>
+        </div>
+        <div class="meta">
+            <strong>{{ session.get('username', 'admin') }}</strong>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </section>
+
+    <section class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-list">
+                {% for category, message in messages %}
+                    <li class="flash-item flash-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <div class="top-actions">
+            <a href="{{ url_for('change_admin_credentials') }}">Change Credentials</a>
+            <a href="{{ url_for('deleted_users') }}">Show Deleted Users</a>
+        </div>
+
+        {% if users %}
+        <form class="control-grid user-filter" method="post" action="{{ url_for('delete_user_account') }}">
+            <div>
+                <label for="user_id">Select user</label>
+                <select id="user_id" name="user_id" required>
+                    {% for user in users %}
+                    <option value="{{ user['id'] }}" {% if selected_user_id == (user['id'] | string) %}selected{% endif %}>
+                        {{ user['username'] }} (ID: {{ user['id'] }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" formaction="{{ url_for('admin_history') }}" formmethod="get">View History</button>
+            <button
+                type="submit"
+                class="danger-user-button"
+                onclick="return confirm('Delete this user account and all of their history? This cannot be undone.');"
+            >
+                Delete User
+            </button>
+        </form>
+
+        {% if recommendations %}
+        <p class="viewing-user">Viewing history for: {{ selected_user['username'] }}</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Record ID</th>
+                        <th>Username</th>
+                        <th>N</th>
+                        <th>P</th>
+                        <th>K</th>
+                        <th>Temperature</th>
+                        <th>Humidity</th>
+                        <th>pH</th>
+                        <th>Rainfall</th>
+                        <th>Soil Type</th>
+                        <th>Crop Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recommendations %}
+                    <tr>
+                        <td>{{ item['id'] }}</td>
+                        <td>{{ selected_user['username'] }}</td>
+                        <td>{{ item['nitrogen'] }}</td>
+                        <td>{{ item['phosphorus'] }}</td>
+                        <td>{{ item['potassium'] }}</td>
+                        <td>{{ item['temperature'] }}</td>
+                        <td>{{ item['humidity'] }}</td>
+                        <td>{{ item['ph'] }}</td>
+                        <td>{{ item['rainfall'] }}</td>
+                        <td>{{ item['soil_type'] }}</td>
+                        <td>{{ item['prediction'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">
+            No recommendation history found for {{ selected_user['username'] if selected_user else 'the selected user' }}.
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty">
+            No non-admin users found yet. Register a user account first and submit predictions.
+        </div>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

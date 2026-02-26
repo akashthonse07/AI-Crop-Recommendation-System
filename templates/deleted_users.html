@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deleted Users</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --font-heading: 'Sora', sans-serif;
+    --font-body: 'Manrope', sans-serif;
+    --text-main: #1f2f4a;
+    --text-soft: #506387;
+    --card: #ffffff;
+    --line: #dae3f2;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--text-main);
+    background: linear-gradient(140deg, #e9f0ff, #f6f9ff);
+    padding: 22px;
+}
+
+.shell {
+    width: min(1080px, 100%);
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 18px 34px rgba(31, 79, 147, 0.12);
+    overflow: hidden;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    background: linear-gradient(120deg, #265ea8, #3678cc);
+    color: #fff;
+}
+
+.top-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.top h1 {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+}
+
+.top a {
+    text-decoration: none;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.44);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.content {
+    padding: 20px;
+}
+
+.table-wrap {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #edf2fa;
+    font-size: 0.9rem;
+}
+
+th {
+    background: #f4f8ff;
+    font-weight: 800;
+    color: #35527c;
+}
+
+.empty {
+    padding: 14px;
+    border: 1px dashed #cad8ef;
+    border-radius: 12px;
+    color: var(--text-soft);
+    background: #f9fbff;
+}
+
+@media (max-width: 780px) {
+    .top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+    <section class="top">
+        <h1>Deleted Users</h1>
+        <div class="top-links">
+            <a href="{{ url_for('change_admin_credentials') }}">Change Credentials</a>
+            <a href="{{ url_for('admin_history') }}">Back to History</a>
+        </div>
+    </section>
+
+    <section class="content">
+        {% if deleted_users %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Log ID</th>
+                        <th>Deleted Username</th>
+                        <th>Original User ID</th>
+                        <th>Deleted By</th>
+                        <th>Deleted At</th>
+                        <th>History Records Deleted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in deleted_users %}
+                    <tr>
+                        <td>{{ row['id'] }}</td>
+                        <td>{{ row['username'] }}</td>
+                        <td>{{ row['original_user_id'] }}</td>
+                        <td>{{ row['deleted_by'] }}</td>
+                        <td>{{ row['deleted_at'] }}</td>
+                        <td>{{ row['history_records_deleted'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">No deleted users found.</div>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

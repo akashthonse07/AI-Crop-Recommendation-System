@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Nunito', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #1f3f6b, #5f8fc9);
+    padding: 20px;
+}
+
+.card {
+    width: min(430px, 100%);
+    background: #fff;
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22);
+}
+
+h1 {
+    font-size: 1.45rem;
+    margin-bottom: 16px;
+    color: #14345b;
+}
+
+p {
+    color: #456187;
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    color: #365273;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d5dfec;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+button {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: #1f62b0;
+    color: white;
+    padding: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.actions {
+    margin-top: 14px;
+    text-align: center;
+    color: #456187;
+}
+
+.actions a {
+    color: #1f62b0;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.flash-list {
+    list-style: none;
+    margin-bottom: 14px;
+}
+
+.flash-item {
+    padding: 9px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.flash-success {
+    background: #e7f0fd;
+    color: #15447a;
+}
+
+.flash-error {
+    background: #fdecec;
+    color: #b42318;
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>Admin sign in</h1>
+    <p>Use an admin account to view user recommendation history.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="flash-list">
+            {% for category, message in messages %}
+                <li class="flash-item flash-{{ category }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('admin_login') }}">
+        <label for="username">Admin username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button type="submit">Login as Admin</button>
+    </form>
+
+    <div class="actions">
+        User account? <a href="{{ url_for('login') }}">Go to user login</a>
+    </div>
+</div>
+</body>
+</html>
